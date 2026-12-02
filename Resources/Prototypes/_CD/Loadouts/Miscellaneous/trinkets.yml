@@ -84,12 +84,14 @@
   storage:
     back:
     - GoldRing
+  groupBy: "ring" #Tag added by Sector-Vestige
 
 - type: loadout
   id: SilverRing
   storage:
     back:
     - SilverRing
+  groupBy: "ring" #Tag added by Sector-Vestige
 
 - type: loadout
   id: SpaceCash10
