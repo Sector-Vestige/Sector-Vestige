@@ -11,6 +11,7 @@
   startingGear: SeniorEngineerGear
   icon: "JobIconSeniorEngineer"
   supervisors: job-supervisors-ce
+  guides: [ Engineering ] # TODO: should have a more specific guidebook page instead of using the department itself # SV
   access:
   - Maintenance
   - Engineering
@@ -21,7 +22,7 @@
   id: SeniorEngineerGear
   equipment:
     id: SeniorEngineerPDA
-    eyes: ClothingEyesGlassesMeson
+    # eyes: ClothingEyesGlassesMeson # SV - removed due to loadout addition.
     belt: ClothingBeltUtilityEngineering
     ears: ClothingHeadsetEngineering
 

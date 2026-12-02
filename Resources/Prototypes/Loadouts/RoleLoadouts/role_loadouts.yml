@@ -369,6 +369,7 @@
   groups:
   - GroupTankHarness
   - AtmosphericTechnicianJumpsuit
+  - EngineeringEyewear # CD - SV added
   - AtmosphericTechnicianBackpack
   - AtmosphericTechnicianOuterClothing
   - AtmosphericTechnicianShoes
