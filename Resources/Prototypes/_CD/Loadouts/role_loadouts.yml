@@ -26,6 +26,7 @@
   - StationEngineerBackpack
   - StationEngineerOuterClothing
   - StationEngineerShoes
+  - AssistiveItems # SV Change
   - SurvivalExtended
   - Trinkets
   - GroupSpeciesBreathTool
@@ -43,6 +44,7 @@
   - SeniorResearcherOuterClothing
   - ScientistGloves
   - ScientistShoes
+  - AssistiveItems # SV Change
   - Glasses
   - Survival
   - Trinkets
@@ -60,7 +62,9 @@
   - SecurityShoes
   - SecurityBelt
   - SecurityGlassesOrHud
+  - AssistiveItems # SV Change
   - SurvivalSecurity
+  - Glasses #SV Change
   - Trinkets
   - GroupSpeciesBreathToolSecurity
   - PersonalItemsJobAgnostic #SV Change
@@ -77,7 +81,9 @@
   - SeniorPhysicianOuterClothing
   - MedicalGloves # SV
   - MedicalShoes
+  - AssistiveItems # SV Change
   - SurvivalMedical
+  - Glasses #SV Change
   - Trinkets
   - GroupSpeciesBreathToolMedical
   - PersonalItemsJobAgnostic #SV Change
@@ -89,6 +95,8 @@
   - GroupTankHarness
   - PrisonerJumpsuit
   - PrisonerFun
+  - AssistiveItems # SV Change
   - GroupSpeciesBreathTool
   - Survival
+  - Glasses #SV Change
   - PersonalItemsJobAgnostic #SV Change

@@ -21,7 +21,7 @@
 - type: startingGear
   id: StationEngineerGear
   equipment:
-    eyes: ClothingEyesGlassesMeson
+    # eyes: ClothingEyesGlassesMeson # SV - removed due to loadout addition.
     belt: ClothingBeltUtilityEngineering
     ears: ClothingHeadsetEngineering
   #storage:
