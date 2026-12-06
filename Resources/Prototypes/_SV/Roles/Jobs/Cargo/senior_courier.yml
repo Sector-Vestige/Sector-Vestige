@@ -11,6 +11,7 @@
   startingGear: SeniorCourierGear
   icon: "JobIconSeniorCourier"
   supervisors: job-supervisors-qm
+  guides: [ Cargo ] # TODO: should have a more specific guidebook page instead of using the department itself # SV
   access:
   - Cargo
   - Maintenance
