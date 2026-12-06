@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.pull_request.merged == true
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Generate GitHub App Token
         id: generate-token
