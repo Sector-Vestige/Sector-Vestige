@@ -699,6 +699,11 @@ namespace Content.Server.Cargo.Systems
                 if (!markets.Contains(product.Group))
                     continue;
 
+                // SV: begin hidden products need an approved licence
+                if (!IsProductUnlocked(station, product))
+                    continue;
+                // SV: end hidden products
+
                 products.Add(product.ID);
             }
 

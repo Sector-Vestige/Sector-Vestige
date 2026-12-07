@@ -1,5 +1,5 @@
 using Content.Client.Cargo.UI;
-using Content.Shared._SV.Licences.Events; // SV
+using Content.Shared._SV.Licences.Events; // SV: licences
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
@@ -84,7 +84,7 @@ namespace Content.Client.Cargo.BUI
                 _orderMenu.OpenCentered();
                 _orderMenu.SetPositionLast();
             };
-            // SV - Licences
+            // SV: begin licence requests
             _menu.OnLicenceSelected += row =>
             {
                 if (row.Licence == null)
@@ -92,7 +92,7 @@ namespace Content.Client.Cargo.BUI
 
                 SendMessage(new CargoConsoleBuyLicenceMessage(row.Licence.ID));
             };
-            // SV end
+            // SV: end licence requests
 
             _menu.OnOrderApproved += ApproveOrder;
             _menu.OnOrderCanceled += RemoveOrder;
@@ -126,7 +126,7 @@ namespace Content.Client.Cargo.BUI
             _menu.PopulateCategories();
             _menu.PopulateOrders(orders);
             _menu.PopulateAccountActions();
-            _menu.PopulateLicences(); // SV - Populating licences
+            _menu.PopulateLicences(); // SV: licences
         }
 
         protected override void UpdateState(BoundUserInterfaceState state)

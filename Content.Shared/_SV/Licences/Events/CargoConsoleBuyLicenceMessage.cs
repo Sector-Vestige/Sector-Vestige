@@ -9,9 +9,9 @@ namespace Content.Shared._SV.Licences.Events;
 [Serializable, NetSerializable]
 public sealed class CargoConsoleBuyLicenceMessage : BoundUserInterfaceMessage
 {
-    public ProtoId<LicencePrototype> Licence;
+    public ProtoId<CargoLicencePrototype> Licence;
 
-    public CargoConsoleBuyLicenceMessage(ProtoId<LicencePrototype> licence)
+    public CargoConsoleBuyLicenceMessage(ProtoId<CargoLicencePrototype> licence)
     {
         Licence = licence;
     }

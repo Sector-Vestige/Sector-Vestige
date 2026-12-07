@@ -33,6 +33,11 @@
                        ClipText="True"
                        StyleClasses="LabelSubText" />
             </BoxContainer>
+
+            <Label Name="LicencePrice"
+                   Access="Public"
+                   MinWidth="52"
+                   Align="Right" />
         </BoxContainer>
     </PanelContainer>
 </BoxContainer>

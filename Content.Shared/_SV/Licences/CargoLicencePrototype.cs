@@ -5,7 +5,7 @@ using Robust.Shared.Utility;
 namespace Content.Shared._SV.Licences;
 
 [Prototype]
-public sealed partial class LicencePrototype : IPrototype
+public sealed partial class CargoLicencePrototype : IPrototype
 {
     [IdDataField]
     public string ID { get; private set; } = default!;

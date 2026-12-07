@@ -8,7 +8,7 @@ namespace Content.Client._SV.Cargo.UI
     [GenerateTypedNameReferences]
     public sealed partial class LicenceProductRow : BoxContainer
     {
-        public LicencePrototype? Licence { get; set; }
+        public CargoLicencePrototype? Licence { get; set; }
 
         public LicenceProductRow()
         {

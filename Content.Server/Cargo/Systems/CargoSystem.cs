@@ -56,6 +56,7 @@ public sealed partial class CargoSystem : SharedCargoSystem
         InitializeTelepad();
         InitializeBounty();
         InitializeFunds();
+        InitializeLicences(); // SV: cargo licences
     }
 
     public override void Update(float frameTime)

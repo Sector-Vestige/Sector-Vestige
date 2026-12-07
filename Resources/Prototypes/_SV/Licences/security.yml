@@ -1,4 +1,4 @@
-- type: licence
+- type: cargoLicence
   id: t1_armory
   cargoAccount: Security
   name: "Paramilitary Licence"

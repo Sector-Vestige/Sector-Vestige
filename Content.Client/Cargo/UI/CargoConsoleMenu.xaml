@@ -192,7 +192,7 @@
                   <Button Name="AccountLimitToggleButton" Text="{ Loc 'cargo-console-menu-toggle-account-lock-button'}" MinHeight="45" MinWidth="120"/>
               </BoxContainer>
           </BoxContainer>
-          <!-- SV - Licences tab -->
+          <!-- SV: begin licences tab -->
           <BoxContainer>
             <!-- Left Side -->
             <BoxContainer Orientation="Vertical" Margin="8 4 8 6">
@@ -255,7 +255,7 @@
             </BoxContainer>
 
           </BoxContainer>
-          <!-- SV - End of licences TAB -->
+          <!-- SV: end licences tab -->
         </TabContainer>
 
         <!-- Footer -->

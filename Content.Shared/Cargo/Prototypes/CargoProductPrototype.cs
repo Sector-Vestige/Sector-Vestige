@@ -116,11 +116,13 @@ namespace Content.Shared.Cargo.Prototypes
         [DataField]
         public ProtoId<CargoMarketPrototype> Group { get; private set; } = "market";
 
+        // SV: begin licence-locked products
         /// <summary>
-        ///     SV - Makes the cargoproduct visible or not
+        ///     When false, the product only shows up once the station has an approved licence that lists it.
         /// </summary>
         [DataField]
         public bool Visible = true;
+        // SV: end licence-locked products
     }
 
     /// <see cref="CargoProductPrototype.Container"/>
