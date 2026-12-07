@@ -154,10 +154,7 @@ namespace Content.IntegrationTests.Tests.Damageable
                 // Check that damage is evenly distributed over a group if its a nice multiple
                 var types = group3.DamageTypes;
                 var damageToDeal = FixedPoint2.New(types.Count * 5);
-                DamageSpecifier damage = new(group3, damageToDeal)
-                {
-                    IgnoreResists = 1.0,
-                };
+                DamageSpecifier damage = new(group3, damageToDeal, 1.0);//SV: Armor Piercing rework
 
                 sDamageableSystem.ChangeDamage(uid, damage); //SV: Armor Piercing rework
 

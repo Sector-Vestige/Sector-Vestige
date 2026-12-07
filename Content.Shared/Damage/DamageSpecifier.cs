@@ -123,6 +123,36 @@ namespace Content.Shared.Damage
                 remainingTypes -= 1;
             }
         }
+
+        //SV: Begin - Additional Constructors to help with armor piercing values
+        /// <summary>
+        ///     Constructor that takes a single damage type prototype and a damage value.
+        /// </summary>
+        public DamageSpecifier(DamageTypePrototype type, FixedPoint2 value, FixedPoint2 ignoreResists)
+        {
+            DamageDict = new() { { type.ID, value } };
+            IgnoreResists = ignoreResists;
+        }
+
+        /// <summary>
+        ///     Constructor that takes a single damage group prototype and a damage value. The value is divided between members of the damage group.
+        /// </summary>
+        public DamageSpecifier(DamageGroupPrototype group, FixedPoint2 value, FixedPoint2 ignoreResists)
+        {
+            // Simply distribute evenly (except for rounding).
+            // We do this by reducing remaining the # of types and damage every loop.
+            var remainingTypes = group.DamageTypes.Count;
+            var remainingDamage = value;
+            foreach (var damageType in group.DamageTypes)
+            {
+                var damage = remainingDamage / FixedPoint2.New(remainingTypes);
+                DamageDict.Add(damageType, damage);
+                remainingDamage -= damage;
+                remainingTypes -= 1;
+            }
+            IgnoreResists = ignoreResists;
+        }
+        //SV: End - Additional Constructors to help with armor piercing values
         #endregion constructors
 
         /// <summary>
