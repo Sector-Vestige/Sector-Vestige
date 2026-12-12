@@ -1,10 +1,3 @@
-# SPDX-FileCopyrightText: 2026 Cosmatic Drift contributors
-# SPDX-FileCopyrightText: 2026 Sector Vestige contributors (modifications)
-# SPDX-FileCopyrightText: 2026 ReboundQ3 <22770594+ReboundQ3@users.noreply.github.com>
-# SPDX-FileCopyrightText: 2025 ReboundQ3 <ReboundQ3@gmail.com>
-#
-# SPDX-License-Identifier: MIT
-
 # Lunchboxes
 - type: loadout
   id: LunchboxBlue
@@ -91,12 +84,14 @@
   storage:
     back:
     - GoldRing
+  groupBy: "ring" #Tag added by Sector-Vestige
 
 - type: loadout
   id: SilverRing
   storage:
     back:
     - SilverRing
+  groupBy: "ring" #Tag added by Sector-Vestige
 
 - type: loadout
   id: SpaceCash10
