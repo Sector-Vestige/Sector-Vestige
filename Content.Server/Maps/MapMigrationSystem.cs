@@ -35,15 +35,14 @@ public sealed partial class MapMigrationSystem : EntitySystem
     [Dependency] private IResourceManager _resMan = default!;
 
     /// <summary>
-    ///     SV - The upstream migration file. Always read first so fork files can override it.
-    /// </summary>
-    private static readonly ResPath UpstreamMigrationFile = new("/migration.yml");
-
-    /// <summary>
-    ///     SV - Every .yml file under this directory is read as a migration file, sorted by path.
+    ///     SV - Migration sources, read in order: a .yml entry is one file, anything else is a directory of .yml files.
     ///     A later file overrides an earlier one for the same prototype id.
     /// </summary>
-    private static readonly ResPath ForkMigrationDirectory = new("/_SV/migrations/");
+    private static readonly ResPath[] MigrationFiles =
+    [
+        new("/migration.yml"),
+        new("/_SV/migrations/"),
+    ];
 
     public override void Initialize()
     {
@@ -96,19 +95,26 @@ public sealed partial class MapMigrationSystem : EntitySystem
     }
 
     /// <summary>
-    /// SV - The upstream file followed by every fork migration file, in a stable order.
+    /// SV - Expands MigrationFiles into actual files, in a stable order.
     /// </summary>
     private IEnumerable<ResPath> GetMigrationFiles()
     {
-        yield return UpstreamMigrationFile;
+        foreach (var entry in MigrationFiles)
+        {
+            if (entry.Extension == "yml")
+            {
+                yield return entry;
+                continue;
+            }
 
-        // ContentFindFiles is recursive and makes no ordering guarantee, so sort for deterministic overrides.
-        var forkFiles = _resMan.ContentFindFiles(ForkMigrationDirectory)
-            .Where(path => path.Extension == "yml")
-            .OrderBy(path => path.ToString(), StringComparer.Ordinal);
+            // ContentFindFiles is recursive and makes no ordering guarantee, so sort for deterministic overrides.
+            var files = _resMan.ContentFindFiles(entry)
+                .Where(path => path.Extension == "yml")
+                .OrderBy(path => path.ToString(), StringComparer.Ordinal);
 
-        foreach (var path in forkFiles)
-            yield return path;
+            foreach (var path in files)
+                yield return path;
+        }
     }
 
     /// <summary>
