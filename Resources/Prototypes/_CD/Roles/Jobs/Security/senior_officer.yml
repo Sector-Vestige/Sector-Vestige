@@ -11,12 +11,14 @@
   startingGear: SeniorOfficerGear
   icon: "JobIconSeniorOfficer"
   supervisors: job-supervisors-hos
+  guides: [ Security ] # TODO: should have a more specific guidebook page instead of using the department itself # SV
   access:
   - Security
   - Brig
   - Maintenance
   - Service
   - External
+  - Cryogenics # SV - Apparently regular secoffs have Cryo acess?
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant ]
