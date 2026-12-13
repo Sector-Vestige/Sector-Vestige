@@ -27,7 +27,6 @@
   id: SVMagistrateGear
   equipment:
     jumpsuit: ClothingUniformJumpsuitLawyerBlack
-    shoes: ClothingShoesBootsLaceup
     eyes: ClothingEyesGlassesCommand
     id: MagistratePDA
     ears: ClothingHeadsetAltCentCom
