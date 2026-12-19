@@ -114,8 +114,6 @@ public sealed class ArmorPiercingDamageTest : GameTest
         DamageTypePrototype type5 = default!;
         DamageTypePrototype type6 = default!;
 
-        FixedPoint2 damageAmount;
-
         DamageModifierSetPrototype modSet = default!;
 
         var map = await pair.CreateTestMap();
