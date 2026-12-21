@@ -42,6 +42,8 @@ public sealed class StationPowerTests : GameTest
             "Cluster", // Sector Vestige, remade by Rebound
             "Packed_SM", // Sector Vestige, edits by Lambda.Tiger
             "Amber", // Sector Vestige, edits by Lambda.Tiger
+            "Hike",
+            "gear"
     ];
 
     public override PoolSettings PoolSettings => new ()
