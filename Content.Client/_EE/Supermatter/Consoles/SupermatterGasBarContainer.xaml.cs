@@ -1,4 +1,5 @@
 using Content.Client.Stylesheets;
+using Content.Client.Stylesheets.Palette;
 using Content.Shared._EE.CCVar;
 using Content.Shared._EE.Supermatter.Components;
 using Content.Shared.Atmos;
@@ -24,8 +25,8 @@ public sealed partial class SupermatterGasBarContainer : BoxContainer
     // Colors
     private readonly Color _colorGray = Color.Gray;
     private readonly Color _colorSlate = Color.LightSlateGray;
-    private readonly Color _colorRed = StyleNano.DangerousRedFore;
-    private readonly Color _colorGreen = StyleNano.GoodGreenFore;
+    private readonly Color _colorRed = Palettes.Status.Critical;
+    private readonly Color _colorGreen = Palettes.Status.Good;
 
     // Arrow icons
     private readonly string _arrowUp = "/Textures/_EE/Interface/Supermatter/arrow_up.png";

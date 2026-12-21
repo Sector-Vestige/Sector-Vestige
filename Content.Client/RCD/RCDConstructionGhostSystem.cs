@@ -22,7 +22,7 @@ public sealed partial class RCDConstructionGhostSystem : EntitySystem
     private const string RPDPlacementMode = nameof(AlignRPDPipeLayers); //Sector Vestige: RPD logic
 
     [Dependency] private IPlayerManager _playerManager = default!;
-    [Dependency] private IPlacementManager _placementManager = default!;
+    [Dependency] private PlacementSystem _placementManager = default!;
     [Dependency] private HandsSystem _hands = default!;
 
     private Direction _placementDirection = default;
