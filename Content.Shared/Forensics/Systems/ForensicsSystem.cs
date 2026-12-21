@@ -319,26 +319,48 @@ public sealed partial class ForensicsSystem : EntitySystem
 
     #region PublicAPI
 
-    public void RandomizeDNA(Entity<DnaComponent?> ent)
-    {
-        if (!Resolve(ent, ref ent.Comp, false))
-            return;
+public void RandomizeDNA(Entity<DnaComponent?> ent)
+{
+    if (!Resolve(ent, ref ent.Comp, false))
+        return;
 
+    if (TryComp<SVPersistentForensicsComponent>(ent.Owner, out var forensics) // SV Persistant Forensics
+        && !string.IsNullOrEmpty(forensics.SVDna))
+    {
+        ent.Comp.DNA = forensics.SVDna;
+    }
+    else
+    {
         ent.Comp.DNA = GenerateDNA();
-
-        var ev = new GenerateDnaEvent { Owner = ent.Owner, DNA = ent.Comp.DNA };
-        RaiseLocalEvent(ent.Owner, ref ev);
-        Dirty(ent);
     }
 
-    public void RandomizeFingerprint(Entity<FingerprintComponent?> ent)
+    var ev = new GenerateDnaEvent
     {
-        if (!Resolve(ent, ref ent.Comp, false))
-            return;
+        Owner = ent.Owner,
+        DNA = ent.Comp.DNA
+    };
 
-        ent.Comp.Fingerprint = GenerateFingerprint();
-        Dirty(ent);
+    RaiseLocalEvent(ent.Owner, ref ev);
+    Dirty(ent);
+}
+
+public void RandomizeFingerprint(Entity<FingerprintComponent?> ent) 
+{
+    if (!Resolve(ent, ref ent.Comp, false))
+        return;
+
+    if (TryComp<SVPersistentForensicsComponent>(ent.Owner, out var forensics) // SV Persistant Forensics
+        && !string.IsNullOrEmpty(forensics.SVFingerprint))
+    {
+        ent.Comp.Fingerprint = forensics.SVFingerprint;
     }
+    else
+    {
+        ent.Comp.Fingerprint = GenerateFingerprint();
+    }
+
+    Dirty(ent);
+}
 
     /// <summary>
     /// Transfer DNA from one entity onto the forensics of another
@@ -373,6 +395,35 @@ public sealed partial class ForensicsSystem : EntitySystem
 
         blocker = ev.Blocker;
         return !ev.Cancelled;
+    }
+    /// <summary>
+    /// Assigns a saved DNA identifier to an entity.
+    /// </summary>
+    public void SetDNA(EntityUid entity, string dna)
+    {
+        var comp = EnsureComp<DnaComponent>(entity);
+        comp.DNA = dna;
+    
+        // Update bloodstream DNA information.
+        var ev = new GenerateDnaEvent
+        {
+            Owner = entity,
+            DNA = dna
+        };
+    
+        RaiseLocalEvent(entity, ref ev);
+        Dirty(entity, comp);
+    }
+    
+    /// <summary>
+    /// Assigns a saved fingerprint identifier to an entity.
+    /// </summary>
+    public void SetFingerprint(EntityUid entity, string fingerprint)
+    {
+        var comp = EnsureComp<FingerprintComponent>(entity);
+        comp.Fingerprint = fingerprint;
+    
+        Dirty(entity, comp);
     }
     #endregion
 }

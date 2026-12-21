@@ -137,6 +137,13 @@ namespace Content.Shared.Preferences
         [DataField("cosmaticDriftCharacterHeight")]
         public float Height = 1f;
 
+        // SV Persistant Forensics
+        [datafield("svDna")]
+        public string SVDna { get; set; } = string.Empty;
+
+        [datafield("svFingerpint")]
+        public string SVFingerprint { get; set; } = string.Empty;
+
         // SV - CharacterDocuments
         [DataField("svCharacterDocuments")]
         public List<_SV.CharacterDocuments.CharacterDocument>? SVCharacterDocuments;
@@ -179,6 +186,8 @@ namespace Content.Shared.Preferences
             _antagPreferences = antagPreferences;
             _traitPreferences = traitPreferences;
             _loadouts = loadouts;
+            SVDna = svDna// SV Persistant Forensics
+            SVFingerprint = svFingerpint // SV Persistant Forensics
             SVCharacterDocuments = svCharacterDocuments; // SV character documents
             SVCharacterDocumentGeneral = svCharacterDocumentGeneral; // SV character documents
 
@@ -214,6 +223,8 @@ namespace Content.Shared.Preferences
                 new HashSet<ProtoId<AntagPrototype>>(other.AntagPreferences),
                 new HashSet<ProtoId<TraitPrototype>>(other.TraitPreferences),
                 new Dictionary<string, RoleLoadout>(other.Loadouts),
+                other.SVDna
+                other.SVFingerprint
                 other.SVCharacterDocuments,
                 other.SVCharacterDocumentGeneral)
         {
