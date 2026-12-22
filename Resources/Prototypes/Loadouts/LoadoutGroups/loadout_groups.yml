@@ -57,7 +57,13 @@
   - ClothingNeckAutismPin
   - ClothingNeckGoldAutismPin
   - TowelColorWhite
-  - CDDogtags #Sector Vestige - Dogtags to loadout
+  # Sector Vestige - Begin CD loadout additions
+  - GoldRing
+  - SilverRing
+  - SpaceCash10
+  - SpaceCash100
+  - CDDogtags
+  # Sector Vestige - End CD loadout additions
   - ClothingNeckLanyard #Sector Vestige - lanyard to loadout
 
 - type: loadoutGroup
@@ -72,6 +78,7 @@
   - OffsetCaneMime
   - OffsetCaneNT
   - Cane
+  - MedCrutchesForearm # SV
 
 - type: loadoutGroup
   id: GroupTankHarness
