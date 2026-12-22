@@ -62,7 +62,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
 
 - type: damageGroup
   id: {TestGroup}
-  name: damage-type-brute
+  name: damage-group-brute
   damageTypes:
     - {DamageType1}
     - {DamageType2}
@@ -144,7 +144,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
             var gorpNumber = FixedPoint2.New(5);
             var totalDamage = testGroup.DamageTypes.Count * gorpNumber;
 
-            for (FixedPoint2 i = 0; i <= 1; i =+ .1)
+            for (FixedPoint2 i = 0; i <= 1; i += .1)
             {
                 DamageSpecifier damageToDo = new(testGroup, totalDamage, i);
 
