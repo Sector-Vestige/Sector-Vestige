@@ -375,6 +375,7 @@ public sealed partial class ForensicsSystem : EntitySystem
         return !ev.Cancelled;
     }
     /// <summary>
+    /// SV Persistent Forensics
     /// Assigns a saved DNA identifier to an entity.
     /// </summary>
     public void SetDNA(EntityUid entity, string dna)
@@ -394,6 +395,7 @@ public sealed partial class ForensicsSystem : EntitySystem
     }
     
     /// <summary>
+    /// SV Persistent Forensics
     /// Assigns a saved fingerprint identifier to an entity.
     /// </summary>
     public void SetFingerprint(EntityUid entity, string fingerprint)
