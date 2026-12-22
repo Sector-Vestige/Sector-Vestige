@@ -186,8 +186,6 @@ namespace Content.Shared.Preferences
             _antagPreferences = antagPreferences;
             _traitPreferences = traitPreferences;
             _loadouts = loadouts;
-            SVDna = svDna// SV Persistant Forensics
-            SVFingerprint = svFingerpint // SV Persistant Forensics
             SVCharacterDocuments = svCharacterDocuments; // SV character documents
             SVCharacterDocumentGeneral = svCharacterDocumentGeneral; // SV character documents
 
