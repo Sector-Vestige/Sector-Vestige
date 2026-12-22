@@ -319,48 +319,26 @@ public sealed partial class ForensicsSystem : EntitySystem
 
     #region PublicAPI
 
-public void RandomizeDNA(Entity<DnaComponent?> ent)
-{
-    if (!Resolve(ent, ref ent.Comp, false))
-        return;
+    public void RandomizeDNA(Entity<DnaComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
 
-    if (TryComp<SVPersistentForensicsComponent>(ent.Owner, out var forensics) // SV Persistant Forensics
-        && !string.IsNullOrEmpty(forensics.SVDna))
-    {
-        ent.Comp.DNA = forensics.SVDna;
-    }
-    else
-    {
         ent.Comp.DNA = GenerateDNA();
+
+        var ev = new GenerateDnaEvent { Owner = ent.Owner, DNA = ent.Comp.DNA };
+        RaiseLocalEvent(ent.Owner, ref ev);
+        Dirty(ent);
     }
 
-    var ev = new GenerateDnaEvent
+    public void RandomizeFingerprint(Entity<FingerprintComponent?> ent)
     {
-        Owner = ent.Owner,
-        DNA = ent.Comp.DNA
-    };
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
 
-    RaiseLocalEvent(ent.Owner, ref ev);
-    Dirty(ent);
-}
-
-public void RandomizeFingerprint(Entity<FingerprintComponent?> ent) 
-{
-    if (!Resolve(ent, ref ent.Comp, false))
-        return;
-
-    if (TryComp<SVPersistentForensicsComponent>(ent.Owner, out var forensics) // SV Persistant Forensics
-        && !string.IsNullOrEmpty(forensics.SVFingerprint))
-    {
-        ent.Comp.Fingerprint = forensics.SVFingerprint;
-    }
-    else
-    {
         ent.Comp.Fingerprint = GenerateFingerprint();
+        Dirty(ent);
     }
-
-    Dirty(ent);
-}
 
     /// <summary>
     /// Transfer DNA from one entity onto the forensics of another
