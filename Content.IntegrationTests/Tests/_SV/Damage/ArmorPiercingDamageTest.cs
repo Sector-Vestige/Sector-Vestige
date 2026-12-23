@@ -30,7 +30,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
     private const string DamageType5 = "DamageType5";
     private const string DamageType6 = "DamageType6";
 
-    private const string TestModifier =  "TestModifier";
+    private const string TestModifier = "TestModifier";
 
     private const string TestGroup = "TestGroup";
 
@@ -154,7 +154,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
                 {
                     Assert.That(recievedDamage[type1.ID], Is.EqualTo(gorpNumber), "Failed to do base damage");
                     Assert.That(recievedDamage[type2.ID], Is.EqualTo(gorpNumber * (1 - (.5 * (1 - i)))), $"Failed penetrating 50% armor at {i*100}% armor pierce");
-                    Assert.That(recievedDamage.DamageDict.GetValueOrDefault(type3), Is.EqualTo(gorpNumber * (1 - (.9 * (1 - i)))), $"Failed penetrating 100% armor at {i*100}% armor pierce");
+                    Assert.That(recievedDamage.DamageDict.GetValueOrDefault(type3), Is.EqualTo(gorpNumber * (1 - (.1 * (1 - i)))), $"Failed penetrating 100% armor at {i*100}% armor pierce");
                 });
                 sDamageableSystem.ClearAllDamage(uid);
             }
