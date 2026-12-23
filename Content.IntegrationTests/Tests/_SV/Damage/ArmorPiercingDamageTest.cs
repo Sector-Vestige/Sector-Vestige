@@ -76,7 +76,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
   coefficients:
     {DamageType1}: 1
     {DamageType2}: .5
-    {DamageType3}: 0.1
+    {DamageType3}: 0
   flatReductions:
     {DamageType4}: 3
     {DamageType5}: -3
@@ -154,7 +154,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
                 {
                     Assert.That(recievedDamage[type1.ID], Is.EqualTo(gorpNumber), "Failed to do base damage");
                     Assert.That(recievedDamage[type2.ID], Is.EqualTo(gorpNumber * (1 - (.5 * (1 - i)))), $"Failed penetrating 50% armor at {i*100}% armor pierce");
-                    Assert.That(recievedDamage[type3.ID], Is.EqualTo(gorpNumber * (1 - (.9 * (1 - i)))), $"Failed penetrating 90% armor at {i*100}% armor pierce");
+                    Assert.That(recievedDamage.DamageDict.GetValueOrDefault(type3), Is.EqualTo(gorpNumber * (1 - (.9 * (1 - i)))), $"Failed penetrating 100% armor at {i*100}% armor pierce");
                 });
                 sDamageableSystem.ClearAllDamage(uid);
             }
