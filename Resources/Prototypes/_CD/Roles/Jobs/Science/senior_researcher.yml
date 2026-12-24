@@ -11,6 +11,7 @@
   startingGear: SeniorResearcherGear
   icon: "JobIconSeniorResearcher"
   supervisors: job-supervisors-rd
+  guides: [ Science ] # TODO: should have a more specific guidebook page instead of using the department itself # SV
   access:
   - Research
   - Maintenance

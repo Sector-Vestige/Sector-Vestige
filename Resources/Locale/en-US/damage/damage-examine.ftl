@@ -10,6 +10,7 @@ damage-throw = throw
 damage-examine = It does the following damage:
 damage-examine-type = It does the following [color=cyan]{$type}[/color] damage:
 damage-value = - [color=red]{$amount}[/color] units of [color=yellow]{$type}[/color].
+damage-value-stamina = - [color=red]{$amount}[/color] units of [color=cyan]Stamina[/color].
 damage-none = It does no damage.
 ##SV: Armor Piercing rework
 armor-resist = It pierces [color=yellow]{$amount}[/color]% of armor.
