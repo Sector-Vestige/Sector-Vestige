@@ -63,12 +63,12 @@ public sealed class RejuvenateTest : GameTest
         }
 
                 // Kill the entity
-                DamageSpecifier damage = new(prototypeManager.Index(TestDamageGroup), FixedPoint2.New(10000000)) //SV: Armor Piercing rework - begin
+                DamageSpecifier damage = new(SProtoMan.Index(TestDamageGroup), FixedPoint2.New(10000000)) //SV: Armor Piercing rework - begin
                 {
                     IgnoreResists = 1.0,
                 }; //SV: Armor Piercing rework - End
 
-                damSystem.TryChangeDamage(human, damage); //SV: Armor Piercing rework
+        _sDamageable.TryChangeDamage(human, damage); //SV: Armor Piercing rework
 
         // Check that it is dead
         using (Assert.EnterMultipleScope())

@@ -23,13 +23,14 @@ public sealed class WindowRepair : InteractionTest
         var damageableEnt = SEntity<DamageableComponent>(STarget.Value);
 
         // Damage the entity.
-        var damageType = Server.ProtoMan.Index(BluntDamageType);
+        var damageType = SProtoMan.Index(BluntDamageType);
         var damage = new DamageSpecifier(damageType, FixedPoint2.New(10)) //SV - Armor piercing rework: begin
         {
             IgnoreResists = 1.0f,
         }; // SV - Armor piercing rework: End
-        Assert.That(sys.GetTotalDamage(STarget.Value), Is.EqualTo(FixedPoint2.Zero));
-        await Server.WaitPost(() => sys.TryChangeDamage(SEntMan.GetEntity(Target).Value, damage)); //SV: Armor Piercing rework
+        Assert.That(_sDamageableSystem.GetPositiveDamage(damageableEnt).AnyPositive(), Is.False,
+            "Target was already damaged.");
+        await Server.WaitPost(() => _sDamageableSystem.TryChangeDamage(damageableEnt.AsNullable(), damage)); //SV Armor Pierce rework
         await RunTicks(5);
         Assert.That(_sDamageableSystem.GetPositiveDamage(damageableEnt).AnyPositive(), Is.True,
             "Target did not take damage.");
