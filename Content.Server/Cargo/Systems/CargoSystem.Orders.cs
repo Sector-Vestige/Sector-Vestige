@@ -513,16 +513,16 @@ public sealed partial class CargoSystem
                 ("unit", _markup.GetPrice(product)), // SV - Make sure that the slip also had the right price.
                 ("amount", args.Amount),
                 ("cost", _markup.GetPrice(product) * args.Amount), // SV - Make sure that the total is also right.
-                ("orderer", args.Requester),
-                ("reason", args.Reason)
+                ("orderer", FormattedMessage.EscapeText(args.Requester ?? string.Empty)),
+                ("reason", FormattedMessage.EscapeText(args.Reason ?? string.Empty))
             )
         );
         _paperSystem.SetContent((label, paper), msg.ToMarkup());
 
         var slip = EnsureComp<CargoSlipComponent>(label);
         slip.Product = product.ID;
-        slip.Requester = args.Requester;
-        slip.Reason = args.Reason;
+        slip.Requester = args.Requester ?? string.Empty;
+        slip.Reason = args.Reason ?? string.Empty;
         slip.OrderQuantity = args.Amount;
         slip.Account = ent.Comp.Account;
     }
@@ -542,13 +542,11 @@ public sealed partial class CargoSystem
         // Try to fulfill from any station where possible, if the pad is not occupied.
         foreach (var trade in _listEnts)
         {
-            var tradePads = GetCargoPallets(trade, BuySellType.Buy);
-            _random.Shuffle(tradePads);
-
-            var freePads = GetFreeCargoPallets(trade, tradePads);
+            var freePads = GetFreeCargoPallets(trade, BuySellType.Buy).ToList();
             if (freePads.Count < order.OrderQuantity) //check if the station has enough free pallets
                 continue;
 
+            _random.Shuffle(freePads);
             foreach (var pad in freePads)
             {
                 var coordinates = new EntityCoordinates(trade, pad.Transform.LocalPosition);
@@ -628,12 +626,12 @@ public sealed partial class CargoSystem
                 ("orderNumber", order.OrderId),
                 ("itemName", product.Name),
                 ("orderQuantity", order.OrderQuantity),
-                ("requester", order.Requester),
+                ("requester", FormattedMessage.EscapeText(order.Requester ?? string.Empty)),
                 (
                     "reason",
                     string.IsNullOrWhiteSpace(order.Reason)
                         ? Loc.GetString("cargo-console-paper-reason-default")
-                        : order.Reason
+                        : FormattedMessage.EscapeText(order.Reason)
                 ),
                 ("account", Loc.GetString(accountProto.Name)),
                 ("accountcode", Loc.GetString(accountProto.Code)),
@@ -641,7 +639,7 @@ public sealed partial class CargoSystem
                     "approver",
                     string.IsNullOrWhiteSpace(order.Approver)
                         ? Loc.GetString("cargo-console-paper-approver-default")
-                        : order.Approver
+                        : FormattedMessage.EscapeText(order.Approver)
                 )
             )
         );

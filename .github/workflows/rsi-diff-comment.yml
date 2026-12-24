@@ -1,0 +1,89 @@
+name: Diff RSIs (comment)
+
+# Second half of rsi-diff.yml. workflow_run runs with a write token even when the
+# PR comes from a fork. The artifact is written by PR-controlled runs, so it is
+# treated as data only: the PR number is checked against the run's head commit,
+# and the summary is only ever used as comment text. Never check out PR code here.
+on:
+  workflow_run:
+    workflows: [ "Diff RSIs" ]
+    types: [ completed ]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: rsi-diff-comment-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Download diff
+        uses: actions/download-artifact@v4
+        with:
+          name: rsi-diff
+          path: rsi-diff
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify PR
+        id: pr
+        uses: actions/github-script@v7
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        with:
+          script: |
+            const fs = require('fs');
+            const raw = fs.readFileSync('rsi-diff/pr_number', 'utf8').trim();
+            if (!/^\d+$/.test(raw)) {
+              core.setFailed(`Invalid PR number in artifact: ${JSON.stringify(raw)}`);
+              return;
+            }
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: Number(raw),
+            });
+            // A newer push makes this diff stale; that push's own run posts the fresh one.
+            if (pr.head.sha !== process.env.HEAD_SHA) {
+              core.notice(`PR #${raw} head is ${pr.head.sha}, this diff is for ${process.env.HEAD_SHA}; skipping.`);
+              return;
+            }
+            core.setOutput('number', raw);
+
+      - name: Potentially find comment
+        if: steps.pr.outputs.number != ''
+        uses: peter-evans/find-comment@v3
+        id: fc
+        with:
+          issue-number: ${{ steps.pr.outputs.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: RSI Diff Bot
+
+      - name: Create comment if it doesn't exist
+        if: steps.pr.outputs.number != '' && steps.fc.outputs.comment-id == ''
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          issue-number: ${{ steps.pr.outputs.number }}
+          body-path: rsi-diff/summary.md
+
+      - name: Update comment if it exists
+        if: steps.pr.outputs.number != '' && steps.fc.outputs.comment-id != ''
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          comment-id: ${{ steps.fc.outputs.comment-id }}
+          edit-mode: replace
+          body-path: rsi-diff/summary.md
+
+      - name: Update comment to read that it has been edited
+        if: steps.pr.outputs.number != '' && steps.fc.outputs.comment-id != ''
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          comment-id: ${{ steps.fc.outputs.comment-id }}
+          edit-mode: append
+          body: |
+            Edit: diff updated after ${{ github.event.workflow_run.head_sha }}

@@ -28,7 +28,7 @@
   id: PlushieArachind
   storage:
     back:
-    - PlushieArachind
+    - PlushieArachnid
   groupBy: "plushie" #Tag added by Sector-Vestige
 
 - type: loadout
