@@ -35,19 +35,9 @@ If this PR is purely backend code or doesn't require visual demonstration, you c
 -->
 
 ## Breaking changes
-<!--
-List any breaking changes to code structure or content.
-This includes prototype name changes, class renames, or field changes that could affect downstream forks.
-If there are none, write: "None"
--->
-
-## Requirements
-<!-- Confirm the following by placing an X inside each [ ] -->
-- [ ] I have tested all added content and code changes.
-- [ ] I have added media to this PR if it includes visual changes, or it does not require visual demonstration.
-- [ ] I understand that by submitting this PR, my code contributions are licensed under the AGPL-3.0-or-later used by Sector Vestige (only if under _SV namespace, files in other namespaces retain their licence ).
-
-<!-- PRs that do not meet these requirements may be delayed or closed. -->
+<!-- List any breaking changes, including namespaces, public class/method/field changes, prototype renames; and provide instructions for fixing them.
+This will be posted in #codebase-changes. -->
+<!-- If there are no breaking changes, do not include anything in this section. -->
 
 ## Changelog
 <!-- Add a Changelog entry to make players aware of new features or changes that could affect gameplay.

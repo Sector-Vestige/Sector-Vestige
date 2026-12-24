@@ -19,7 +19,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using System.Numerics;
-using static Robust.Client.Placement.PlacementManager;
+using static Robust.Client.Placement.PlacementSystem;
 
 namespace Content.Client._SV.RPD;
 
@@ -48,7 +48,7 @@ public sealed partial class AlignRPDPipeLayers : SnapgridCenter
     private const float GuideRadius = 0.1f;
     private const float GuideOffset = 0.21875f;
 
-    public AlignRPDPipeLayers(PlacementManager pMan) : base(pMan)
+    public AlignRPDPipeLayers(PlacementSystem pMan) : base(pMan)
     {
         IoCManager.InjectDependencies(this);
 

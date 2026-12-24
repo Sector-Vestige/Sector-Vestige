@@ -3,7 +3,7 @@ name: "Labels: Untriaged"
 on:
   issues:
     types: [opened, labeled, assigned]
-  pull_request_target:
+  pull_request:
     types: [opened, labeled, assigned, ready_for_review]
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
             labels: ['S: Untriaged']
           });
     - name: Add Untriaged when no labels exist (pull request)
-      if: "${{ github.event_name == 'pull_request_target' && github.event.action == 'opened' && toJSON(github.event.pull_request.labels) == '[]' }}"
+      if: "${{ github.event_name == 'pull_request' && github.event.action == 'opened' && toJSON(github.event.pull_request.labels) == '[]' }}"
       uses: actions/github-script@v7
       with:
         script: |
@@ -52,7 +52,7 @@ jobs:
             if (error.status !== 404) throw error;
           }
     - name: Remove Untriaged when a different label is added (pull request)
-      if: "${{ github.event_name == 'pull_request_target' && github.event.action == 'labeled' && github.event.label.name != 'S: Untriaged' }}"
+      if: "${{ github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name != 'S: Untriaged' }}"
       uses: actions/github-script@v7
       with:
         script: |
@@ -82,7 +82,7 @@ jobs:
             if (error.status !== 404) throw error;
           }
     - name: Remove Untriaged when assigned or PR ready for review (pull request)
-      if: "${{ github.event_name == 'pull_request_target' && (github.event.action == 'assigned' || github.event.action == 'ready_for_review') }}"
+      if: "${{ github.event_name == 'pull_request' && (github.event.action == 'assigned' || github.event.action == 'ready_for_review') }}"
       uses: actions/github-script@v7
       with:
         script: |
