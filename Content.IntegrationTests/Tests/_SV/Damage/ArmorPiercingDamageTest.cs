@@ -34,6 +34,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
     private const string TestModifier = "TestModifier";
 
     private const string TestGroup = "TestGroup";
+    private const string BlockedTestGroup = "BlockedTestGroup";
 
     [TestPrototypes]
     private const string Prototypes = $@"
@@ -72,6 +73,13 @@ public sealed class ArmorPiercingDamageTest : GameTest
     - {DamageType5}
     - {DamageType6}
 
+- type: damageGroup
+  id: {BlockedTestGroup}
+  name: damage-group-brute
+  damageTypes:
+    - {DamageType3}
+    - {DamageType6}
+
 - type: damageModifierSet
   id: {TestModifier}
   coefficients:
@@ -107,6 +115,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
         DamageableSystem sDamageableSystem = null;
 
         DamageGroupPrototype testGroup = default!;
+        DamageGroupPrototype  blockedTestGroup = default!;
 
         DamageTypePrototype type1 = default!;
         DamageTypePrototype type2 = default!;
@@ -123,6 +132,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
         {
             var coordinates = map.MapCoords;
             testGroup = sPrototypeManager.Index<DamageGroupPrototype>(TestGroup);
+            blockedTestGroup = sPrototypeManager.Index<DamageGroupPrototype>(BlockedTestGroup);
 
             type1 = sPrototypeManager.Index<DamageTypePrototype>(DamageType1);
             type2 = sPrototypeManager.Index<DamageTypePrototype>(DamageType2);
@@ -138,6 +148,13 @@ public sealed class ArmorPiercingDamageTest : GameTest
             sDamageableSystem = sEntitySystemManager.GetEntitySystem<DamageableSystem>();
         });
 
+
+        //Two tests are ran here.
+        //The first test, runs through and iterates armor piercing values increasing by 10% every iteration until it reaches complete armor piercing.
+        //The second test tests two edge cases.
+        //  - If an armor piercing value goes above 100%, it should cap the value so that it doesn't appear health out of thin air.
+        //  - if an armor piercing value goes below 0%, it should add armor.
+
         await server.WaitAssertion(() =>
         {
             var uid = sDamageableEntity;
@@ -145,6 +162,8 @@ public sealed class ArmorPiercingDamageTest : GameTest
             var gorpNumber = FixedPoint2.New(5);
             var totalDamage = testGroup.DamageTypes.Count * gorpNumber;
 
+            //First test:
+            //Repeatedly damage the ArmoredTestEntityID, check to see if it was damaged properly, and then clear the damage, and increase the armor piercing value.
             for (FixedPoint2 i = 0; i <= 1; i += .1)
             {
                 DamageSpecifier damageToDo = new(testGroup, totalDamage, i);
@@ -152,21 +171,41 @@ public sealed class ArmorPiercingDamageTest : GameTest
                 sDamageableSystem.ChangeDamage(ent, damageToDo);
                 var recievedDamage = sDamageableSystem.GetPositiveDamage(ent);
 
-                Assert.Multiple(() =>
+                using (Assert.EnterMultipleScope())
                 {
                     Assert.That(recievedDamage[type1.ID], Is.EqualTo(gorpNumber), "Failed to do base damage");
                     Assert.That(recievedDamage[type2.ID], Is.EqualTo(gorpNumber * (1 - (.5 * (1 - i)))), $"Failed penetrating 50% armor at {i*100}% armor pierce");
                     Assert.That(recievedDamage.DamageDict.GetValueOrDefault(type3), Is.EqualTo(gorpNumber * (1 - (1 * (1 - i)))), $"Failed penetrating 100% armor at {i*100}% armor pierce"); //if there isn't any damage, it doesn't exist in the damage dictionary.
-                });
+                }
 
-                Assert.Multiple(() =>
+                using (Assert.EnterMultipleScope())
                 {
                     Assert.That(recievedDamage[type4.ID], Is.EqualTo(gorpNumber - (2.5 * (1 - i))), $"Failed penetrating a flat 3 damage reduction at {i*100}% armor pierce");
                     Assert.That(recievedDamage[type5.ID], Is.EqualTo(gorpNumber + (2.5 * (1 - i))), $"Failed penetrating a flat 3 damage addition at {i*100}% armor pierce");
                     Assert.That(recievedDamage.DamageDict.GetValueOrDefault(type6), Is.EqualTo(gorpNumber - (5 * (1 - i))), $"Failed penetrating a flat 5 damage addition at {i*100}% armor pierce");
-                });
+                }
 
                 sDamageableSystem.ClearAllDamage(ent);
+            }
+
+            DamageSpecifier overPenDamage = new (testGroup, totalDamage, 1.5);
+            DamageSpecifier underPenDamage = new (testGroup, totalDamage, -.5);
+            sDamageableSystem.ChangeDamage(ent, overPenDamage);
+
+            Assert.That(sDamageableSystem.GetTotalDamage(ent), Is.EqualTo(totalDamage), "Failed when ignoreResists was set to 1.5");
+            sDamageableSystem.ClearAllDamage(ent);
+
+            sDamageableSystem.ChangeDamage(ent, new DamageSpecifier(blockedTestGroup, 5, 1)); //What is this? Type3 and Type6 should block all damage, but if it ends up healing off this, then it did something DUMB.
+            sDamageableSystem.ChangeDamage(ent, underPenDamage);
+            var newDamage = sDamageableSystem.GetPositiveDamage(ent);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(newDamage.DamageDict.GetValueOrDefault(type1), Is.EqualTo(gorpNumber), "Failed to do base damage with negative ignoreResists");
+                Assert.That(newDamage.DamageDict.GetValueOrDefault(type2), Is.EqualTo(FixedPoint2.New(1.25)), "Failed to add armor with negative ignoreResists");
+                Assert.That(newDamage.DamageDict.GetValueOrDefault(type3), Is.EqualTo(FixedPoint2.New(5)), "Failed to do no damage with negative ignoreResists");
+                Assert.That(newDamage.DamageDict.GetValueOrDefault(type4), Is.EqualTo(FixedPoint2.New(1.25)), "Failed to add armor with negative ignoreResists");
+                Assert.That(newDamage.DamageDict.GetValueOrDefault(type5), Is.EqualTo(FixedPoint2.New(8.25)), "Failed to add damage with negative ignoreResists");
+                Assert.That(newDamage.DamageDict.GetValueOrDefault(type6), Is.EqualTo(FixedPoint2.New(5)), "Failed to do no damage with negative ignoreResists");
             }
 
         });
