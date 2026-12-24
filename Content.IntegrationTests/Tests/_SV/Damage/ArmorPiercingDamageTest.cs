@@ -5,6 +5,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
+using Robust.Packaging.AssetProcessing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
@@ -78,8 +79,8 @@ public sealed class ArmorPiercingDamageTest : GameTest
     {DamageType2}: .5
     {DamageType3}: 0
   flatReductions:
-    {DamageType4}: 3
-    {DamageType5}: -3
+    {DamageType4}: 2.5
+    {DamageType5}: -2.5
     {DamageType6}: 5
 
 - type: entity
@@ -87,7 +88,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
   name: {ArmoredTestEntityID}
   components:
   - type: Damageable
-    #damageModifierSet: TestModifier
+    damageModifierSet: TestModifier
   - type: Injurable
 ";
 
@@ -148,15 +149,24 @@ public sealed class ArmorPiercingDamageTest : GameTest
             {
                 DamageSpecifier damageToDo = new(testGroup, totalDamage, i);
 
-                var recievedDamage = DamageSpecifier.ApplyModifierSet(damageToDo, modSet);
+                sDamageableSystem.ChangeDamage(ent, damageToDo);
+                var recievedDamage = sDamageableSystem.GetPositiveDamage(ent);
 
                 Assert.Multiple(() =>
                 {
                     Assert.That(recievedDamage[type1.ID], Is.EqualTo(gorpNumber), "Failed to do base damage");
                     Assert.That(recievedDamage[type2.ID], Is.EqualTo(gorpNumber * (1 - (.5 * (1 - i)))), $"Failed penetrating 50% armor at {i*100}% armor pierce");
-                    Assert.That(recievedDamage.DamageDict.GetValueOrDefault(type3), Is.EqualTo(gorpNumber * (1 - (1 * (1 - i)))), $"Failed penetrating 100% armor at {i*100}% armor pierce");
+                    Assert.That(recievedDamage.DamageDict.GetValueOrDefault(type3), Is.EqualTo(gorpNumber * (1 - (1 * (1 - i)))), $"Failed penetrating 100% armor at {i*100}% armor pierce"); //if there isn't any damage, it doesn't exist in the damage dictionary.
                 });
-                sDamageableSystem.ClearAllDamage(uid);
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(recievedDamage[type4.ID], Is.EqualTo(gorpNumber - (2.5 * (1 - i))), $"Failed penetrating a flat 3 damage reduction at {i*100}% armor pierce");
+                    Assert.That(recievedDamage[type5.ID], Is.EqualTo(gorpNumber + (2.5 * (1 - i))), $"Failed penetrating a flat 3 damage addition at {i*100}% armor pierce");
+                    Assert.That(recievedDamage.DamageDict.GetValueOrDefault(type6), Is.EqualTo(gorpNumber - (5 * (1 - i))), $"Failed penetrating a flat 5 damage addition at {i*100}% armor pierce");
+                });
+
+                sDamageableSystem.ClearAllDamage(ent);
             }
 
         });
