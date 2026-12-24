@@ -403,7 +403,7 @@ namespace Content.Shared.Damage
 
             foreach (var modifier in unmodifiedModifierSet.FlatReductions)
             {
-                var modifiedValue = modifier.Value * specifier.IgnoreResists;
+                var modifiedValue = modifier.Value * (1 - specifier.IgnoreResists);
                 modifiedModifierSet.FlatReductions.Add(modifier.Key, modifiedValue.Float());
             }
             return modifiedModifierSet;
