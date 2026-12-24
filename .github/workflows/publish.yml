@@ -14,6 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DRY_RUN: ${{ github.event.inputs.dry_run == 'true' }}
+    permissions:
+      contents: read
+      issues: read
+      actions: read
+      pull-requests: write
 
     steps:
     - name: Fail if we are not running on the stable branch

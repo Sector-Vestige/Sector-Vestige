@@ -1,4 +1,6 @@
+#nullable enable
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Shared.Administration.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -7,23 +9,22 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
-using Robust.Shared.GameObjects;
-using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
-namespace Content.IntegrationTests.Tests.Commands
-{
-    [TestFixture]
-    [TestOf(typeof(RejuvenateSystem))]
-    public sealed class RejuvenateTest : GameTest
-    {
-        private static readonly ProtoId<DamageGroupPrototype> TestDamageGroup = "Toxin";
+namespace Content.IntegrationTests.Tests.Commands;
 
-        [TestPrototypes]
-        private const string Prototypes = @"
+[TestOf(typeof(RejuvenateSystem))]
+public sealed class RejuvenateTest : GameTest
+{
+    private static readonly ProtoId<DamageGroupPrototype> TestDamageGroup = "Toxin";
+
+    private const string DamageableDummy = "DamageableDummy";
+
+    [TestPrototypes]
+    private const string Prototypes = $@"
 - type: entity
-  name: DamageableDummy
-  id: DamageableDummy
+  name: {DamageableDummy}
+  id: {DamageableDummy}
   components:
   - type: Damageable
   - type: Injurable
@@ -35,36 +36,31 @@ namespace Content.IntegrationTests.Tests.Commands
       200: Dead
 ";
 
-        [Test]
-        public async Task RejuvenateDeadTest()
+    [SidedDependency(Side.Server)] private MobStateSystem _sMobStateSystem = null!;
+    [SidedDependency(Side.Server)] private DamageableSystem _sDamageable = null!;
+    [SidedDependency(Side.Server)] private RejuvenateSystem _sRejuvenate = null!;
+
+    [Test]
+    [RunOnSide(Side.Server)]
+    public async Task RejuvenateDeadTest()
+    {
+        var human = SSpawn(DamageableDummy);
+        DamageableComponent? damageable = null;
+        MobStateComponent? mobState = null;
+
+        // Sanity check
+        using (Assert.EnterMultipleScope())
         {
-            var pair = Pair;
-            var server = pair.Server;
-            var entManager = server.ResolveDependency<IEntityManager>();
-            var prototypeManager = server.ResolveDependency<IPrototypeManager>();
-            var mobStateSystem = entManager.System<MobStateSystem>();
-            var damSystem = entManager.System<DamageableSystem>();
-            var rejuvenateSystem = entManager.System<RejuvenateSystem>();
-
-            await server.WaitAssertion(() =>
-            {
-                var human = entManager.SpawnEntity("DamageableDummy", MapCoordinates.Nullspace);
-                DamageableComponent damageable = null;
-                MobStateComponent mobState = null;
-
-                // Sanity check
-                Assert.Multiple(() =>
-                {
-                    Assert.That(entManager.TryGetComponent(human, out damageable));
-                    Assert.That(entManager.TryGetComponent(human, out mobState));
-                });
-                Assert.Multiple(() =>
-                {
-                    Assert.That(mobStateSystem.IsAlive(human, mobState), Is.True);
-                    Assert.That(mobStateSystem.IsCritical(human, mobState), Is.False);
-                    Assert.That(mobStateSystem.IsDead(human, mobState), Is.False);
-                    Assert.That(mobStateSystem.IsIncapacitated(human, mobState), Is.False);
-                });
+            Assert.That(STryComp(human, out damageable));
+            Assert.That(STryComp(human, out mobState));
+        }
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(_sMobStateSystem.IsAlive(human, mobState), Is.True);
+            Assert.That(_sMobStateSystem.IsCritical(human, mobState), Is.False);
+            Assert.That(_sMobStateSystem.IsDead(human, mobState), Is.False);
+            Assert.That(_sMobStateSystem.IsIncapacitated(human, mobState), Is.False);
+        }
 
                 // Kill the entity
                 DamageSpecifier damage = new(prototypeManager.Index(TestDamageGroup), FixedPoint2.New(10000000)) //SV: Armor Piercing rework - begin
@@ -74,29 +70,27 @@ namespace Content.IntegrationTests.Tests.Commands
 
                 damSystem.TryChangeDamage(human, damage); //SV: Armor Piercing rework
 
-                // Check that it is dead
-                Assert.Multiple(() =>
-                {
-                    Assert.That(mobStateSystem.IsAlive(human, mobState), Is.False);
-                    Assert.That(mobStateSystem.IsCritical(human, mobState), Is.False);
-                    Assert.That(mobStateSystem.IsDead(human, mobState), Is.True);
-                    Assert.That(mobStateSystem.IsIncapacitated(human, mobState), Is.True);
-                });
+        // Check that it is dead
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(_sMobStateSystem.IsAlive(human, mobState), Is.False);
+            Assert.That(_sMobStateSystem.IsCritical(human, mobState), Is.False);
+            Assert.That(_sMobStateSystem.IsDead(human, mobState), Is.True);
+            Assert.That(_sMobStateSystem.IsIncapacitated(human, mobState), Is.True);
+        }
 
-                // Rejuvenate them
-                rejuvenateSystem.PerformRejuvenate(human);
+        // Rejuvenate them
+        _sRejuvenate.PerformRejuvenate(human);
 
-                // Check that it is alive and with no damage
-                Assert.Multiple(() =>
-                {
-                    Assert.That(mobStateSystem.IsAlive(human, mobState), Is.True);
-                    Assert.That(mobStateSystem.IsCritical(human, mobState), Is.False);
-                    Assert.That(mobStateSystem.IsDead(human, mobState), Is.False);
-                    Assert.That(mobStateSystem.IsIncapacitated(human, mobState), Is.False);
+        // Check that it is alive and with no damage
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(_sMobStateSystem.IsAlive(human, mobState), Is.True);
+            Assert.That(_sMobStateSystem.IsCritical(human, mobState), Is.False);
+            Assert.That(_sMobStateSystem.IsDead(human, mobState), Is.False);
+            Assert.That(_sMobStateSystem.IsIncapacitated(human, mobState), Is.False);
 
-                    Assert.That(damSystem.GetTotalDamage((human, damageable)), Is.EqualTo(FixedPoint2.Zero));
-                });
-            });
+            Assert.That(_sDamageable.GetTotalDamage((human, damageable)), Is.EqualTo(FixedPoint2.Zero));
         }
     }
 }

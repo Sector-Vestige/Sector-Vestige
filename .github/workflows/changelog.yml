@@ -5,22 +5,47 @@ name: PR Changelogs
 # changelog of every PR merged mid-batch. Concurrent runs are safe because the
 # commit step retries.
 
+# Runs on the push a merge makes, not on the PR event: a pull_request run from a
+# fork gets no secrets, so fork PRs would never get a changelog entry.
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [ master ]
 
 env:
   CHANGELOG_DIR: ${{ vars.CHANGELOG_DIR }}
   CHANGELOG_BRANCH: ${{ vars.CHANGELOG_BRANCH }}
   CHANGELOG_MESSAGE: ${{ vars.CHANGELOG_MESSAGE }}
-  PR_NUMBER: ${{ github.event.number }}
 
 jobs:
+  find-pr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+    steps:
+      # Direct pushes, including this workflow's own changelog commit, have no
+      # merged PR, so the changelog job is skipped for them.
+      - name: Find the merged PR for this push
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "master")][0].number // empty')
+          echo "number=${number}" >> "$GITHUB_OUTPUT"
+          echo "Merged PR for ${GITHUB_SHA}: ${number:-none}"
+        shell: bash
+
   changelog:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.merged == true
+    needs: find-pr
+    if: needs.find-pr.outputs.number != ''
+    env:
+      PR_NUMBER: ${{ needs.find-pr.outputs.number }}
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Generate GitHub App Token
         id: generate-token
