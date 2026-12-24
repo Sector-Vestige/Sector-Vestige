@@ -1,17 +1,17 @@
 name: Diff RSIs
 
-# Least privilege: this workflow only reads the repo and writes a PR comment.
+# Builds the RSI diff without any write access, so it also runs for fork PRs.
+# rsi-diff-comment.yml posts the result as a PR comment once this succeeds.
 permissions:
   contents: read
-  pull-requests: write
 
-# Coalesce rapid pushes so two runs don't race to create/edit the same diff comment.
+# Coalesce rapid pushes so only the latest diff gets posted.
 concurrency:
   group: rsi-diff-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 on:
-  pull_request_target:
+  pull_request:
     types: [ opened, reopened, synchronize, ready_for_review ]
     paths:
       - '**.rsi/**.png'
@@ -45,36 +45,19 @@ jobs:
           headname: ${{ github.event.pull_request.head.repo.full_name }}
           headsha: ${{ github.event.pull_request.head.sha }}
 
-      - name: Potentially find comment
-        uses: peter-evans/find-comment@v3
-        id: fc
-        with:
-          issue-number: ${{ github.event.number }}
-          comment-author: 'github-actions[bot]'
-          body-includes: RSI Diff Bot
+      - name: Save diff for the comment workflow
+        env:
+          SUMMARY: ${{ steps.diff.outputs.summary-details }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p rsi-diff
+          printf '%s\n' "$SUMMARY" > rsi-diff/summary.md
+          printf '%s' "$PR_NUMBER" > rsi-diff/pr_number
+        shell: bash
 
-      - name: Create comment if it doesn't exist
-        if: steps.fc.outputs.comment-id == ''
-        uses: peter-evans/create-or-update-comment@v4
+      - name: Upload diff
+        uses: actions/upload-artifact@v4
         with:
-          issue-number: ${{ github.event.number }}
-          body: |
-            ${{ steps.diff.outputs.summary-details }}
-
-      - name: Update comment if it exists
-        if: steps.fc.outputs.comment-id != ''
-        uses: peter-evans/create-or-update-comment@v4
-        with:
-          comment-id: ${{ steps.fc.outputs.comment-id }}
-          edit-mode: replace
-          body: |
-            ${{ steps.diff.outputs.summary-details }}
-
-      - name: Update comment to read that it has been edited
-        if: steps.fc.outputs.comment-id != ''
-        uses: peter-evans/create-or-update-comment@v4
-        with:
-          comment-id: ${{ steps.fc.outputs.comment-id }}
-          edit-mode: append
-          body: |
-            Edit: diff updated after ${{ github.event.pull_request.head.sha }}
+          name: rsi-diff
+          path: rsi-diff/
+          retention-days: 1

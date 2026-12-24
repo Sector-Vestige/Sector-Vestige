@@ -1,4 +1,5 @@
 using Content.Client.Stylesheets;
+using Content.Client.Stylesheets.Palette;
 using Content.Shared._EE.CCVar;
 using Content.Shared._EE.Supermatter.Components;
 using Content.Shared.Atmos;
@@ -29,9 +30,9 @@ public sealed partial class SupermatterEntryContainer : BoxContainer
     // Colors
     private readonly Color _colorGray = Color.Gray;
     private readonly Color _colorSlate = Color.LightSlateGray;
-    private readonly Color _colorRed = StyleNano.DangerousRedFore;
-    private readonly Color _colorOrange = StyleNano.ConcerningOrangeFore;
-    private readonly Color _colorGreen = StyleNano.GoodGreenFore;
+    private readonly Color _colorRed = Palettes.Status.Critical;
+    private readonly Color _colorOrange = Palettes.Status.Warning;
+    private readonly Color _colorGreen = Palettes.Status.Good;
     private readonly Color _colorTurquoise = Color.FromHex("#00fff7");
 
     // Arrow icons
@@ -211,11 +212,11 @@ public sealed partial class SupermatterEntryContainer : BoxContainer
 
         SupermatterStatusLabel.FontColorOverride = entry.EntityStatus switch
         {
-            >= SupermatterStatusType.Danger => StyleNano.DangerousRedFore,
-            >= SupermatterStatusType.Caution => StyleNano.ConcerningOrangeFore,
-            SupermatterStatusType.Normal => StyleNano.GoodGreenFore,
+            >= SupermatterStatusType.Danger => Palettes.Status.Critical,
+            >= SupermatterStatusType.Caution => Palettes.Status.Warning,
+            SupermatterStatusType.Normal => Palettes.Status.Good,
             SupermatterStatusType.Inactive => Color.DarkGray,
-            _ => StyleNano.DisabledFore
+            _ => Palettes.Neutral.Base
         };
 
         // Focus updates
