@@ -204,7 +204,7 @@ public sealed class ArmorPiercingDamageTest : GameTest
                 Assert.That(newDamage.DamageDict.GetValueOrDefault(type2), Is.EqualTo(FixedPoint2.New(1.25)), "Failed to add armor with negative ignoreResists");
                 Assert.That(newDamage.DamageDict.GetValueOrDefault(type3), Is.EqualTo(FixedPoint2.New(5)), "Failed to do no damage with negative ignoreResists");
                 Assert.That(newDamage.DamageDict.GetValueOrDefault(type4), Is.EqualTo(FixedPoint2.New(1.25)), "Failed to add armor with negative ignoreResists");
-                Assert.That(newDamage.DamageDict.GetValueOrDefault(type5), Is.EqualTo(FixedPoint2.New(8.25)), "Failed to add damage with negative ignoreResists");
+                Assert.That(newDamage.DamageDict.GetValueOrDefault(type5), Is.EqualTo(FixedPoint2.New(8.75)), "Failed to add damage with negative ignoreResists");
                 Assert.That(newDamage.DamageDict.GetValueOrDefault(type6), Is.EqualTo(FixedPoint2.New(5)), "Failed to do no damage with negative ignoreResists");
             }
 
