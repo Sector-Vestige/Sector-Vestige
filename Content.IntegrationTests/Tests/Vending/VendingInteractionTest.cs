@@ -217,7 +217,7 @@ public sealed class VendingInteractionTest : InteractionTest
         {
             IgnoreResists = 1.0f,
         };
-        await Server.WaitPost(() => damageableSys.TryChangeDamage(SEntMan.GetEntity(Target).Value, damage)); //SV: Armor piercing rework
+        await Server.WaitPost(() => _sDamageable.TryChangeDamage(SEntMan.GetEntity(Target).GetValueOrDefault(), damage)); //SV: Armor piercing rework
         await RunTicks(5);
         Assert.That(_sDamageable.GetPositiveDamage(sDamageableTarget).GetTotal(), Is.GreaterThan(FixedPoint2.Zero), $"{VendingMachineProtoId} did not take damage.");
     }
