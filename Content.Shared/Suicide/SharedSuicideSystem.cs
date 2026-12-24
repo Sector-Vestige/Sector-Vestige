@@ -21,7 +21,10 @@ public abstract partial class SharedSuicideSystem : EntitySystem
     {
         // Create a new damageSpecifier so that we don't make alterations to the original DamageSpecifier
         // Failing  to do this will permanently change a weapon's damage making it insta-kill people
-        var appliedDamageSpecifier = new DamageSpecifier(damageSpecifier);
+        var appliedDamageSpecifier = new DamageSpecifier(damageSpecifier) //SV - Armor pierce rework
+        {
+            IgnoreResists = 1.0,
+        }; //SV - Armor pierce rework - End
         if (!TryComp<MobThresholdsComponent>(target, out var mobThresholds))
             return;
 
