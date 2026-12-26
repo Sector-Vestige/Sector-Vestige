@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
+using Content.Shared.NPC.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Robust.Shared.Serialization;
@@ -397,14 +398,24 @@ namespace Content.Shared.Damage
 
             foreach (var modifier in unmodifiedModifierSet.Coefficients)
             {
-                var modifiedValue = modifier.Value + ((1 - modifier.Value) * specifier.IgnoreResists);
-                modifiedModifierSet.Coefficients.Add(modifier.Key, modifiedValue.Float());
+                var modifiedValue = Math.Max(0,modifier.Value + ((1 - modifier.Value) * specifier.IgnoreResists.Float())); //Shouldn't be below 0 for a coefficient otherwise you start to heal
+                modifiedModifierSet.Coefficients.Add(modifier.Key, modifiedValue);
             }
 
             foreach (var modifier in unmodifiedModifierSet.FlatReductions)
             {
-                var modifiedValue = modifier.Value * (1 - specifier.IgnoreResists);
-                modifiedModifierSet.FlatReductions.Add(modifier.Key, modifiedValue.Float());
+                FixedPoint2 modifiedValue;
+                switch (specifier.IgnoreResists.Float())
+                {
+                    case >= 0 :
+                        modifiedValue = modifier.Value * (1 - specifier.IgnoreResists);
+                        modifiedModifierSet.FlatReductions.Add(modifier.Key, modifiedValue.Float());
+                        break;
+                    case < 0 :
+                        modifiedValue = modifier.Value * (1 + Math.Abs(specifier.IgnoreResists.Float()));
+                        modifiedModifierSet.FlatReductions.Add(modifier.Key, modifiedValue.Float());
+                        break;
+                }
             }
             return modifiedModifierSet;
         } //SV: Armor Piercing rework - End
