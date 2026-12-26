@@ -404,18 +404,8 @@ namespace Content.Shared.Damage
 
             foreach (var modifier in unmodifiedModifierSet.FlatReductions)
             {
-                FixedPoint2 modifiedValue;
-                switch (specifier.IgnoreResists.Float())
-                {
-                    case >= 0 :
-                        modifiedValue = modifier.Value * (1 - specifier.IgnoreResists);
-                        modifiedModifierSet.FlatReductions.Add(modifier.Key, modifiedValue.Float());
-                        break;
-                    case < 0 :
-                        modifiedValue = modifier.Value * (1 + Math.Abs(specifier.IgnoreResists.Float()));
-                        modifiedModifierSet.FlatReductions.Add(modifier.Key, modifiedValue.Float());
-                        break;
-                }
+                var modifiedValue = modifier.Value * (1 - specifier.IgnoreResists);
+                modifiedModifierSet.FlatReductions.Add(modifier.Key, modifiedValue.Float());
             }
             return modifiedModifierSet;
         } //SV: Armor Piercing rework - End
