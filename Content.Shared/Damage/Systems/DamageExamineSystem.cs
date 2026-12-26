@@ -85,6 +85,11 @@ public sealed partial class DamageExamineSystem : EntitySystem
         {
             msg.PushNewline();
             msg.AddMarkupOrThrow(Loc.GetString("armor-resist", ("amount", damageSpecifier.IgnoreResists * 100)));
+        }
+        if (damageSpecifier.IgnoreResists < 0) //SV: Armor Piercing rework - Begin
+        {
+            msg.PushNewline();
+            msg.AddMarkupOrThrow(Loc.GetString("armor-add", ("amount", Math.Abs(damageSpecifier.IgnoreResists.Value * 100))));
         } //SV: Armor Piercing rework - End
 
         if (stamina is not null)
