@@ -24,7 +24,7 @@ public sealed partial class TypingIndicatorSystem
     /// <param name="protoId">The TypingIndicator to show in place of the normal TypingIndicator</param>
     public void ClientAlternateTyping(ProtoId<TypingIndicatorPrototype> protoId)
     {
-        if (_shouldShowTyping)
+        if (_shouldShowTyping || _playerManager.LocalEntity == null) // SV - Fix the infinite OnTypingIndicatorChanged log spam
             return;
 
         _isClientTyping = true;
