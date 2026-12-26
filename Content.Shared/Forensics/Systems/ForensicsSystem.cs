@@ -374,5 +374,36 @@ public sealed partial class ForensicsSystem : EntitySystem
         blocker = ev.Blocker;
         return !ev.Cancelled;
     }
+    /// <summary>
+    /// SV Persistent Forensics
+    /// Assigns a saved DNA identifier to an entity.
+    /// </summary>
+    public void SetDNA(EntityUid entity, string dna)
+    {
+        var comp = EnsureComp<DnaComponent>(entity);
+        comp.DNA = dna;
+    
+        // Update bloodstream DNA information.
+        var ev = new GenerateDnaEvent
+        {
+            Owner = entity,
+            DNA = dna
+        };
+    
+        RaiseLocalEvent(entity, ref ev);
+        Dirty(entity, comp);
+    }
+    
+    /// <summary>
+    /// SV Persistent Forensics
+    /// Assigns a saved fingerprint identifier to an entity.
+    /// </summary>
+    public void SetFingerprint(EntityUid entity, string fingerprint)
+    {
+        var comp = EnsureComp<FingerprintComponent>(entity);
+        comp.Fingerprint = fingerprint;
+    
+        Dirty(entity, comp);
+    }
     #endregion
 }

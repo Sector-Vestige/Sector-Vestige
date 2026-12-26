@@ -373,6 +373,8 @@ namespace Content.Server.Database
         public List<Job> Jobs { get; } = new();
         public List<Antag> Antags { get; } = new();
         public List<Trait> Traits { get; } = new();
+        public string? Dna {get; set; } // SV Persistent Forensics
+        public string? Fingerprint {get; set; } // SV Persistent Forensics
 
         public List<ProfileRoleLoadout> Loadouts { get; } = new();
 
