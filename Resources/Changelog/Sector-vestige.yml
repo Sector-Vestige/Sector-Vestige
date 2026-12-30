@@ -2173,3 +2173,9 @@ Entries:
       message: Fixed the TypingChangedEvent spam in console.
   id: 307
   time: '2026-12-26T14:20:32.0000000+00:00'
+- author: ReboundQ3
+  changes:
+    - type: Fix
+      message: Fixed a bug with the DecalPlacementSystem.
+  id: 308
+  time: '2026-12-30T18:40:51.0000000+00:00'
