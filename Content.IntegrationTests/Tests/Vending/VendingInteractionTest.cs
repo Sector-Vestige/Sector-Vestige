@@ -213,8 +213,11 @@ public sealed class VendingInteractionTest : InteractionTest
 
         // Damage the vending machine to the point that it breaks
         var damageType = ProtoMan.Index(TestDamageType);
-        var damage = new DamageSpecifier(damageType, FixedPoint2.New(100));
-        await Server.WaitPost(() => _sDamageable.TryChangeDamage(sDamageableTarget.AsNullable(), damage, ignoreResistances: true));
+        var damage = new DamageSpecifier(damageType, FixedPoint2.New(100)) //SV - Armor piercing rework
+        {
+            IgnoreResists = 1.0f,
+        };
+        await Server.WaitPost(() => _sDamageable.TryChangeDamage(SEntMan.GetEntity(Target).GetValueOrDefault(), damage)); //SV: Armor piercing rework
         await RunTicks(5);
         Assert.That(_sDamageable.GetPositiveDamage(sDamageableTarget).GetTotal(), Is.GreaterThan(FixedPoint2.Zero), $"{VendingMachineProtoId} did not take damage.");
     }

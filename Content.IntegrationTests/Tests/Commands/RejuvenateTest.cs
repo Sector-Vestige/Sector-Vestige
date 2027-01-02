@@ -62,10 +62,13 @@ public sealed class RejuvenateTest : GameTest
             Assert.That(_sMobStateSystem.IsIncapacitated(human, mobState), Is.False);
         }
 
-        // Kill the entity
-        DamageSpecifier damage = new(SProtoMan.Index(TestDamageGroup), FixedPoint2.New(10000000));
+                // Kill the entity
+                DamageSpecifier damage = new(SProtoMan.Index(TestDamageGroup), FixedPoint2.New(10000000)) //SV: Armor Piercing rework - begin
+                {
+                    IgnoreResists = 1.0,
+                }; //SV: Armor Piercing rework - End
 
-        _sDamageable.TryChangeDamage(human, damage, true);
+        _sDamageable.TryChangeDamage(human, damage); //SV: Armor Piercing rework
 
         // Check that it is dead
         using (Assert.EnterMultipleScope())
